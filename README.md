@@ -1,4 +1,4 @@
-# Movie REST API
+# PROJECTCOMPILED REST API
 
 A RESTful API built with **Node.js, Express.js, and Firebase Firestore** for managing movie-related data. The API supports creating, retrieving, updating, and deleting movies and their related information, including actors, directors, genres, movie-actor relationships, and reviews.
 
@@ -58,13 +58,13 @@ project-compiled-api/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Blackpink4760/PROJECTCOMPILED-rest-api.git
 ```
 
 ### 2. Navigate to the Project Folder
 
 ```bash
-cd project-compiled-api
+cd PROJECTCOMPILED-rest-api
 ```
 
 ### 3. Install Dependencies
@@ -82,6 +82,7 @@ configuration/firebaseConfig.js
 ```
 
 Make sure your Firebase project has:
+
 - Cloud Firestore enabled.
 - Firebase Authentication configured.
 - Firebase Admin SDK credentials configured securely.
@@ -107,6 +108,82 @@ The API runs locally at:
 ```text
 http://localhost:3000
 ```
+
+## Resources
+
+The PROJECTCOMPILED REST API provides **6 main resources** for managing movie-related information using Firebase Firestore.
+
+| Resource | Endpoint | Description |
+|---|---|---|
+| Movies | [`/api/movies`](#movies) | Stores movie information, including titles, release years, descriptions, ratings, and genres. |
+| Actors | [`/api/actors`](#actors) | Stores actor information. |
+| Directors | [`/api/directors`](#directors) | Stores director information. |
+| Genres | [`/api/genres`](#genres) | Stores movie genres and their descriptions. |
+| Movie Actors | [`/api/movieActors`](#movie-actors) | Connects actors to movies and stores their character names. |
+| Reviews | [`/api/reviews`](#reviews) | Stores movie reviews, ratings, reviewer names, and comments. |
+
+### Resource Relationships
+
+Resources are related to one another to organize movie information.
+
+- **Movies and Genres:** A movie can be associated with multiple genres through the `genreIds` array.
+- **Movies and Directors:** A movie is associated with a director.
+- **Movies and Actors:** A movie can have multiple actors through the Movie Actors resource.
+- **Movies and Reviews:** A movie can have multiple reviews.
+
+## Routes
+
+All HTTP requests use the following base URL:
+
+```text
+http://localhost:3000
+```
+
+The API uses `/api` as its route prefix and supports the following HTTP methods:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| **GET** | `/api/movies` | Retrieve all movies |
+| **GET** | `/api/movies/:id` | Retrieve a specific movie |
+| **POST** | `/api/movies` | Create a new movie |
+| **PUT** | `/api/movies/:id` | Update an existing movie |
+| **PATCH** | `/api/movies/:id` | Partially update a movie |
+| **DELETE** | `/api/movies/:id` | Delete a movie |
+| **GET** | `/api/actors` | Retrieve all actors |
+| **GET** | `/api/actors/:id` | Retrieve a specific actor |
+| **POST** | `/api/actors` | Create a new actor |
+| **PUT** | `/api/actors/:id` | Update an existing actor |
+| **DELETE** | `/api/actors/:id` | Delete an actor |
+| **GET** | `/api/directors` | Retrieve all directors |
+| **GET** | `/api/directors/:id` | Retrieve a specific director |
+| **POST** | `/api/directors` | Create a new director |
+| **PUT** | `/api/directors/:id` | Update an existing director |
+| **DELETE** | `/api/directors/:id` | Delete a director |
+| **GET** | `/api/genres` | Retrieve all genres |
+| **GET** | `/api/genres/:id` | Retrieve a specific genre |
+| **POST** | `/api/genres` | Create a new genre |
+| **PUT** | `/api/genres/:id` | Update an existing genre |
+| **DELETE** | `/api/genres/:id` | Delete a genre |
+| **GET** | `/api/movieActors` | Retrieve all movie-actor relationships |
+| **GET** | `/api/movieActors/:id` | Retrieve a specific relationship |
+| **POST** | `/api/movieActors` | Create a movie-actor relationship |
+| **DELETE** | `/api/movieActors/:id` | Delete a relationship |
+| **DELETE** | `/api/movieActors/movie/:movieId` | Delete relationships associated with a movie |
+| **GET** | `/api/reviews` | Retrieve all reviews |
+| **GET** | `/api/reviews/:id` | Retrieve a specific review |
+| **POST** | `/api/reviews` | Create a new review |
+| **PUT** | `/api/reviews/:id` | Update an existing review |
+| **DELETE** | `/api/reviews/:id` | Delete a review |
+
+### Supported HTTP Methods
+
+| Method | Description |
+|---|---|
+| **GET** | Retrieves existing records. |
+| **POST** | Creates a new record. |
+| **PUT** | Updates an existing record. |
+| **PATCH** | Partially updates an existing record. |
+| **DELETE** | Removes an existing record. |
 
 ## API Endpoints
 
