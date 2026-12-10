@@ -256,13 +256,451 @@ A movie can contain multiple genres through the `genreIds` array.
 | PUT | `/reviews/:id` | Update a review |
 | DELETE | `/reviews/:id` | Delete a review |
 
+## Using the API with Postman
+
+### Base URL
+
+```text
+http://localhost:3000/api
+```
+
+### Movies
+
+**GET – Retrieve All Movies**
+
+```http
+GET http://localhost:3000/api/movies
+```
+
+**GET – Retrieve a Movie by ID**
+
+```http
+GET http://localhost:3000/api/movies/1
+```
+
+**POST – Create a Movie**
+
+```http
+POST http://localhost:3000/api/movies
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Inception",
+  "description": "A thief enters people's dreams to steal information.",
+  "releaseYear": 2010,
+  "genreIds": [1, 2],
+  "directorId": 1,
+  "duration": 148,
+  "rating": 8.8,
+  "receivedOscar": true,
+  "posterURL": "https://example.com/inception.jpg",
+  "trailerUrl": "https://example.com/trailer"
+}
+```
+
+**PUT – Update a Movie**
+
+```http
+PUT http://localhost:3000/api/movies/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Inception",
+  "description": "A science fiction thriller about dreams.",
+  "releaseYear": 2010,
+  "genreIds": [1, 2],
+  "directorId": 1,
+  "duration": 148,
+  "rating": 9.0,
+  "receivedOscar": true,
+  "posterURL": "https://example.com/inception.jpg",
+  "trailerUrl": "https://example.com/trailer"
+}
+```
+
+**PATCH – Partially Update a Movie**
+
+```http
+PATCH http://localhost:3000/api/movies/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "rating": 9.5
+}
+```
+
+**DELETE – Delete a Movie**
+
+```http
+DELETE http://localhost:3000/api/movies/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+### Actors
+
+**GET**
+
+```http
+GET http://localhost:3000/api/actors
+```
+
+**POST**
+
+```http
+POST http://localhost:3000/api/actors
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "firstName": "Leonardo",
+  "lastName": "DiCaprio",
+  "nationality": "American",
+  "birthyear": 1974
+}
+```
+
+**PUT**
+
+```http
+PUT http://localhost:3000/api/actors/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "firstName": "Leonardo",
+  "lastName": "DiCaprio",
+  "nationality": "American",
+  "birthyear": 1974
+}
+```
+
+**DELETE**
+
+```http
+DELETE http://localhost:3000/api/actors/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+### Directors
+
+**GET**
+
+```http
+GET http://localhost:3000/api/directors
+```
+
+**POST**
+
+```http
+POST http://localhost:3000/api/directors
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "firstName": "Christopher",
+  "lastName": "Nolan",
+  "nationality": "British-American",
+  "birthyear": 1970
+}
+```
+
+**PUT**
+
+```http
+PUT http://localhost:3000/api/directors/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "firstName": "Christopher",
+  "lastName": "Nolan",
+  "nationality": "British-American",
+  "birthyear": 1970
+}
+```
+
+**DELETE**
+
+```http
+DELETE http://localhost:3000/api/directors/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+### Genres
+
+**GET**
+
+```http
+GET http://localhost:3000/api/genres
+```
+
+**POST**
+
+```http
+POST http://localhost:3000/api/genres
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "genreName": "Science Fiction",
+  "description": "Movies involving futuristic concepts and technology."
+}
+```
+
+**PUT**
+
+```http
+PUT http://localhost:3000/api/genres/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "genreName": "Science Fiction",
+  "description": "Science fiction movies involving futuristic concepts."
+}
+```
+
+**DELETE**
+
+```http
+DELETE http://localhost:3000/api/genres/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+### Movie Actors
+
+**GET**
+
+```http
+GET http://localhost:3000/api/movieActors
+```
+
+**POST**
+
+```http
+POST http://localhost:3000/api/movieActors
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "movieId": 1,
+  "actorId": 1,
+  "characterName": "Dom Cobb"
+}
+```
+
+**DELETE – By Relationship ID**
+
+```http
+DELETE http://localhost:3000/api/movieActors/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+**DELETE – By Movie ID**
+
+```http
+DELETE http://localhost:3000/api/movieActors/movie/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+### Reviews
+
+**GET**
+
+```http
+GET http://localhost:3000/api/reviews
+```
+
+**POST**
+
+```http
+POST http://localhost:3000/api/reviews
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "movieId": 1,
+  "reviewerName": "John",
+  "rating": 9,
+  "comment": "An excellent movie with an interesting storyline.",
+  "reviewDate": "2026-12-11"
+}
+```
+
+**PUT**
+
+```http
+PUT http://localhost:3000/api/reviews/1
+Authorization: Bearer {{firebaseToken}}
+Content-Type: application/json
+```
+
+```json
+{
+  "movieId": 1,
+  "reviewerName": "John",
+  "rating": 9.5,
+  "comment": "An excellent movie with an even better storyline.",
+  "reviewDate": "2026-12-11"
+}
+```
+
+**DELETE**
+
+```http
+DELETE http://localhost:3000/api/reviews/1
+Authorization: Bearer {{firebaseToken}}
+```
+
+*Note: Request body examples illustrate the resource fields. Use the exact field names and required values accepted by the corresponding controller.*
+
+## API Responses
+
+The API returns JSON responses for successful requests and errors. Each response includes an appropriate HTTP status code.
+
+### Successful Responses
+
+#### 200 OK – Request Successful
+
+Returned when a GET, PUT, PATCH, or DELETE request is completed successfully.
+
+**Example: GET All Movies**
+
+```http
+GET /api/movies
+```
+
+```json
+[
+  {
+    "movieId": 1,
+    "title": "Inception",
+    "description": "A thief enters people's dreams to steal information.",
+    "releaseYear": 2010,
+    "genreIds": [1, 2],
+    "directorId": 1,
+    "duration": 148,
+    "rating": 8.8,
+    "receivedOscar": true
+  }
+]
+```
+
+#### 201 Created – Resource Created
+
+Returned when a new resource is successfully created.
+
+**Example: POST Movie**
+
+```http
+POST /api/movies
+```
+
+```json
+{
+  "message": "Movie created successfully",
+  "movieId": 1
+}
+```
+
+### Error Responses
+
+#### 400 Bad Request
+
+Returned when the request contains invalid data or required fields are missing.
+
+```json
+{
+  "message": "Missing required fields"
+}
+```
+
+#### 401 Unauthorized
+
+Returned when the Firebase ID token is missing, invalid, or expired.
+
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+#### 404 Not Found
+
+Returned when the requested resource does not exist.
+
+```json
+{
+  "message": "Movie not found"
+}
+```
+
+#### 409 Conflict
+
+Returned when the request conflicts with existing data.
+
+```json
+{
+  "message": "Resource already exists"
+}
+```
+
+#### 500 Internal Server Error
+
+Returned when an unexpected server-side error occurs.
+
+```json
+{
+  "message": "Internal server error"
+}
+```
+
+### HTTP Status Codes
+
+| Status Code | Status | Description |
+|---|---|---|
+| 200 | OK | Request completed successfully. |
+| 201 | Created | Resource successfully created. |
+| 400 | Bad Request | Invalid or incomplete request data. |
+| 401 | Unauthorized | Missing or invalid authentication token. |
+| 404 | Not Found | Requested resource does not exist. |
+| 409 | Conflict | Request conflicts with existing data. |
+| 500 | Internal Server Error | Unexpected server-side error. |
+
+*Note: These response examples illustrate common API responses. Actual response messages and JSON structures depend on the controller implementation.*
+
 ## Authentication
 
 The API uses Firebase Authentication to protect write operations.
 
 Protected requests require a Firebase ID token in the Authorization header.
 
-```text
+```http
 Authorization: Bearer YOUR_FIREBASE_ID_TOKEN
 ```
 
@@ -274,6 +712,7 @@ You can obtain a token without opening the React website.
 
 ```http
 POST https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=YOUR_FIREBASE_API_KEY
+Content-Type: application/json
 ```
 
 **Body (JSON):**
@@ -304,32 +743,87 @@ For protected API requests, select **Authorization → Bearer Token** and enter:
 {{firebaseToken}}
 ```
 
-## HTTP Status Codes
+## Database Collections and API Endpoints
 
-| Status Code | Description |
-|---|---|
-| 200 | Request successful |
-| 201 | Resource successfully created |
-| 400 | Invalid request or missing required information |
-| 401 | Authentication required or invalid token |
-| 404 | Requested resource not found |
-| 409 | Resource conflict |
-| 500 | Internal server error |
+The API uses Cloud Firestore to store and manage the following collections.
 
-## Database Collections
+| Firestore Collection | API Endpoint | Available Operations |
+|---|---|---|
+| `movies` | `/api/movies` | GET, POST, PUT, PATCH, DELETE |
+| `actors` | `/api/actors` | GET, POST, PUT, DELETE |
+| `directors` | `/api/directors` | GET, POST, PUT, DELETE |
+| `genres` | `/api/genres` | GET, POST, PUT, DELETE |
+| `movieActors` | `/api/movieActors` | GET, POST, DELETE |
+| `reviews` | `/api/reviews` | GET, POST, PUT, DELETE |
+| `users` | No public endpoint listed | Authentication/user data |
+| `idCounters` | No public endpoint listed | Automatic numeric ID generation |
 
-The API uses the following Firestore collections:
+### Base API Endpoints
 
-- `movies`
-- `actors`
-- `directors`
-- `genres`
-- `movieActors`
-- `reviews`
-- `users`
-- `idCounters`
+```text
+http://localhost:3000/api
+```
 
-Numeric IDs are generated using the `idCounters` collection.
+**Movies**
+
+```http
+GET     /api/movies
+GET     /api/movies/:id
+POST    /api/movies
+PUT     /api/movies/:id
+PATCH   /api/movies/:id
+DELETE  /api/movies/:id
+```
+
+**Actors**
+
+```http
+GET     /api/actors
+GET     /api/actors/:id
+POST    /api/actors
+PUT     /api/actors/:id
+DELETE  /api/actors/:id
+```
+
+**Directors**
+
+```http
+GET     /api/directors
+GET     /api/directors/:id
+POST    /api/directors
+PUT     /api/directors/:id
+DELETE  /api/directors/:id
+```
+
+**Genres**
+
+```http
+GET     /api/genres
+GET     /api/genres/:id
+POST    /api/genres
+PUT     /api/genres/:id
+DELETE  /api/genres/:id
+```
+
+**Movie Actors**
+
+```http
+GET     /api/movieActors
+GET     /api/movieActors/:id
+POST    /api/movieActors
+DELETE  /api/movieActors/:id
+DELETE  /api/movieActors/movie/:movieId
+```
+
+**Reviews**
+
+```http
+GET     /api/reviews
+GET     /api/reviews/:id
+POST    /api/reviews
+PUT     /api/reviews/:id
+DELETE  /api/reviews/:id
+```
 
 ## Testing
 
