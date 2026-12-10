@@ -1,0 +1,12 @@
+# Firebase credentials
+credentials/
+serviceAccountKey.js
+serviceAccount*.json
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
