@@ -1,4 +1,5 @@
-const { db, verifyUser, generateNumericId } =
+
+const { db, generateNumericId, applyQueryParams } =
     require("./controllerHelpers");
 
 // GET ALL DIRECTORS
@@ -11,9 +12,10 @@ const getAllDirectors = async (req, res) => {
             id: doc.id
         }));
 
-        res.status(200).json(directors);
+        return res.status(200).json(applyQueryParams(directors, req.query, res));
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET ALL DIRECTORS ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -25,20 +27,24 @@ const getDirectorById = async (req, res) => {
             .get();
 
         if (!doc.exists) {
-            return res.status(404).json({ message: "Director not found." });
+            return res.status(404).json({
+                message: "Director not found."
+            });
         }
 
-        res.status(200).json({ ...doc.data(), id: doc.id });
+        return res.status(200).json({
+            ...doc.data(),
+            id: doc.id
+        });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET DIRECTOR BY ID ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // POST - CREATE DIRECTOR
 const createDirector = async (req, res) => {
     try {
-        const userId = await verifyUser(req);
-
         const {
             firstName,
             lastName,
@@ -63,20 +69,21 @@ const createDirector = async (req, res) => {
             lastName: lastName.trim(),
             nationality: nationality || "",
             birthyear: birthyear ?? null,
-            userId
+            userId: req.user.uid
         };
 
         await db.collection("directors")
             .doc(String(directorId))
             .set(directorData);
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Director created successfully.",
             id: String(directorId),
             ...directorData
         });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("CREATE DIRECTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -88,13 +95,15 @@ const updateDirector = async (req, res) => {
 // PATCH - PARTIALLY UPDATE DIRECTOR
 const patchDirector = async (req, res) => {
     try {
-        await verifyUser(req);
+        const directorRef = db.collection("directors")
+            .doc(req.params.id);
 
-        const directorRef = db.collection("directors").doc(req.params.id);
         const directorDoc = await directorRef.get();
 
         if (!directorDoc.exists) {
-            return res.status(404).json({ message: "Director not found." });
+            return res.status(404).json({
+                message: "Director not found."
+            });
         }
 
         const allowedFields = [
@@ -121,7 +130,8 @@ const patchDirector = async (req, res) => {
         for (const field of ["firstName", "lastName"]) {
             if (
                 updates[field] !== undefined &&
-                (typeof updates[field] !== "string" || !updates[field].trim())
+                (typeof updates[field] !== "string" ||
+                    !updates[field].trim())
             ) {
                 return res.status(400).json({
                     message: `${field} must be a non-empty string.`
@@ -137,26 +147,29 @@ const patchDirector = async (req, res) => {
 
         const updatedDoc = await directorRef.get();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Director updated successfully.",
             id: updatedDoc.id,
             ...updatedDoc.data()
         });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("UPDATE DIRECTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // DELETE DIRECTOR
 const deleteDirector = async (req, res) => {
     try {
-        await verifyUser(req);
+        const directorRef = db.collection("directors")
+            .doc(req.params.id);
 
-        const directorRef = db.collection("directors").doc(req.params.id);
         const directorDoc = await directorRef.get();
 
         if (!directorDoc.exists) {
-            return res.status(404).json({ message: "Director not found." });
+            return res.status(404).json({
+                message: "Director not found."
+            });
         }
 
         const directorId = Number(req.params.id);
@@ -173,14 +186,16 @@ const deleteDirector = async (req, res) => {
 
         await directorRef.delete();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Director deleted successfully."
         });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("DELETE DIRECTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
+// EXPORT
 module.exports = {
     getAllDirectors,
     getDirectorById,

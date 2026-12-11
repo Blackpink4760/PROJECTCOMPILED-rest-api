@@ -1,6 +1,7 @@
 
 const db = require("../configuration/firebaseConfig");
 const { getAuth } = require("firebase-admin/auth");
+const { applyQueryParams } = require("./controllerHelpers");
 
 // VERIFY FIREBASE USER
 const verifyUser = async (req) => {
@@ -39,7 +40,7 @@ const getAllMovieActors = async (req, res) => {
             id: doc.id
         }));
 
-        return res.status(200).json(movieActors);
+        return res.status(200).json(applyQueryParams(movieActors, req.query, res));
 
     } catch (error) {
         console.error("Get all movie actors error:", error);

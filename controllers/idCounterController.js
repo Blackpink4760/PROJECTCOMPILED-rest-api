@@ -1,5 +1,6 @@
 
 const db = require("../configuration/firebaseConfig");
+const { applyQueryParams } = require("./controllerHelpers");
 
 // GET ALL ID COUNTERS
 const getAllIdCounters = async (req, res) => {
@@ -11,7 +12,7 @@ const getAllIdCounters = async (req, res) => {
             id: doc.id
         }));
 
-        res.status(200).json(idCounters);
+        res.status(200).json(applyQueryParams(idCounters, req.query, res));
 
     } catch (error) {
         res.status(500).json({

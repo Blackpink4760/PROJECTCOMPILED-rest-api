@@ -1,5 +1,6 @@
-const { db, verifyUser, generateNumericId } =
-    require("./controllerHelpers");
+
+const db = require("../configuration/firebaseConfig");
+const { generateNumericId, applyQueryParams } = require("./controllerHelpers");
 
 // GET ALL MOVIES
 const getAllMovies = async (req, res) => {
@@ -11,7 +12,7 @@ const getAllMovies = async (req, res) => {
             id: doc.id
         }));
 
-        res.status(200).json(movies);
+        res.status(200).json(applyQueryParams(movies, req.query, res));
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
@@ -35,7 +36,7 @@ const getMovieById = async (req, res) => {
 // POST - CREATE ONE MOVIE
 const createMovie = async (req, res) => {
     try {
-        const userId = await verifyUser(req);
+        const userId = req.user.uid;
 
         const {
             title,
@@ -52,7 +53,9 @@ const createMovie = async (req, res) => {
         } = req.body;
 
         if (!title || !title.trim()) {
-            return res.status(400).json({ message: "Movie title is required." });
+            return res.status(400).json({
+                message: "Movie title is required."
+            });
         }
 
         const movieId = await generateNumericId("movies");
@@ -83,7 +86,9 @@ const createMovie = async (req, res) => {
             ...movieData
         });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        res.status(error.status || 500).json({
+            message: error.message
+        });
     }
 };
 
@@ -95,13 +100,13 @@ const updateMovie = async (req, res) => {
 // PATCH - PARTIALLY UPDATE MOVIE
 const patchMovie = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const movieRef = db.collection("movies").doc(req.params.id);
         const movieDoc = await movieRef.get();
 
         if (!movieDoc.exists) {
-            return res.status(404).json({ message: "Movie not found." });
+            return res.status(404).json({
+                message: "Movie not found."
+            });
         }
 
         const allowedFields = [
@@ -132,24 +137,32 @@ const patchMovie = async (req, res) => {
             });
         }
 
-        if (updates.title !== undefined &&
-            (typeof updates.title !== "string" || !updates.title.trim())) {
-            return res.status(400).json({ message: "Invalid movie title." });
+        if (
+            updates.title !== undefined &&
+            (typeof updates.title !== "string" || !updates.title.trim())
+        ) {
+            return res.status(400).json({
+                message: "Invalid movie title."
+            });
         }
 
         if (updates.title !== undefined) {
             updates.title = updates.title.trim();
         }
 
-        if (updates.genreIds !== undefined &&
-            !Array.isArray(updates.genreIds)) {
+        if (
+            updates.genreIds !== undefined &&
+            !Array.isArray(updates.genreIds)
+        ) {
             return res.status(400).json({
                 message: "genreIds must be an array."
             });
         }
 
-        if (updates.receivedOscar !== undefined &&
-            typeof updates.receivedOscar !== "boolean") {
+        if (
+            updates.receivedOscar !== undefined &&
+            typeof updates.receivedOscar !== "boolean"
+        ) {
             return res.status(400).json({
                 message: "receivedOscar must be true or false."
             });
@@ -165,20 +178,22 @@ const patchMovie = async (req, res) => {
             ...updatedDoc.data()
         });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        res.status(error.status || 500).json({
+            message: error.message
+        });
     }
 };
 
 // DELETE MOVIE AND ITS RELATED RECORDS
 const deleteMovie = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const movieRef = db.collection("movies").doc(req.params.id);
         const movieDoc = await movieRef.get();
 
         if (!movieDoc.exists) {
-            return res.status(404).json({ message: "Movie not found." });
+            return res.status(404).json({
+                message: "Movie not found."
+            });
         }
 
         const relatedCollections = ["movieActors", "reviews"];
@@ -201,12 +216,17 @@ const deleteMovie = async (req, res) => {
 
         await movieRef.delete();
 
-        res.status(200).json({ message: "Movie deleted successfully." });
+        res.status(200).json({
+            message: "Movie deleted successfully."
+        });
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        res.status(error.status || 500).json({
+            message: error.message
+        });
     }
 };
 
+// EXPORT
 module.exports = {
     getAllMovies,
     getMovieById,

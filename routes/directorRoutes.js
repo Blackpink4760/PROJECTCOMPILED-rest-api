@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -10,11 +11,20 @@ const {
     deleteDirector
 } = require("../controllers/directorController");
 
+const { verifyUser } = require("../controllers/controllerHelpers");
+
+// CHECK IMPORTS
+console.log("verifyUser:", typeof verifyUser);
+console.log("createDirector:", typeof createDirector);
+
+// PUBLIC ROUTES
 router.get("/", getAllDirectors);
 router.get("/:id", getDirectorById);
-router.post("/", createDirector);
-router.put("/:id", updateDirector);
-router.patch("/:id", patchDirector);
-router.delete("/:id", deleteDirector);
+
+// PROTECTED ROUTES
+router.post("/", verifyUser, createDirector);
+router.put("/:id", verifyUser, updateDirector);
+router.patch("/:id", verifyUser, patchDirector);
+router.delete("/:id", verifyUser, deleteDirector);
 
 module.exports = router;

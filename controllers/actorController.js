@@ -1,4 +1,5 @@
-const { db, verifyUser, generateNumericId } =
+
+const { db, generateNumericId, applyQueryParams } =
     require("./controllerHelpers");
 
 // GET ALL ACTORS
@@ -11,32 +12,39 @@ const getAllActors = async (req, res) => {
             id: doc.id
         }));
 
-        res.status(200).json(actors);
+        return res.status(200).json(applyQueryParams(actors, req.query, res));
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET ALL ACTORS ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // GET ACTOR BY ID
 const getActorById = async (req, res) => {
     try {
-        const doc = await db.collection("actors").doc(req.params.id).get();
+        const doc = await db.collection("actors")
+            .doc(req.params.id)
+            .get();
 
         if (!doc.exists) {
-            return res.status(404).json({ message: "Actor not found." });
+            return res.status(404).json({
+                message: "Actor not found."
+            });
         }
 
-        res.status(200).json({ ...doc.data(), id: doc.id });
+        return res.status(200).json({
+            ...doc.data(),
+            id: doc.id
+        });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET ACTOR BY ID ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // POST - CREATE ACTOR
 const createActor = async (req, res) => {
     try {
-        const userId = await verifyUser(req);
-
         const {
             firstName,
             lastName,
@@ -61,20 +69,22 @@ const createActor = async (req, res) => {
             lastName: lastName.trim(),
             nationality: nationality || "",
             birthyear: birthyear ?? null,
-            userId
+            userId: req.user.uid
         };
 
         await db.collection("actors")
             .doc(String(actorId))
             .set(actorData);
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Actor created successfully.",
             id: String(actorId),
             ...actorData
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("CREATE ACTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -86,13 +96,13 @@ const updateActor = async (req, res) => {
 // PATCH - PARTIALLY UPDATE ACTOR
 const patchActor = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const actorRef = db.collection("actors").doc(req.params.id);
         const actorDoc = await actorRef.get();
 
         if (!actorDoc.exists) {
-            return res.status(404).json({ message: "Actor not found." });
+            return res.status(404).json({
+                message: "Actor not found."
+            });
         }
 
         const allowedFields = [
@@ -119,7 +129,8 @@ const patchActor = async (req, res) => {
         for (const field of ["firstName", "lastName"]) {
             if (
                 updates[field] !== undefined &&
-                (typeof updates[field] !== "string" || !updates[field].trim())
+                (typeof updates[field] !== "string" ||
+                    !updates[field].trim())
             ) {
                 return res.status(400).json({
                     message: `${field} must be a non-empty string.`
@@ -135,26 +146,28 @@ const patchActor = async (req, res) => {
 
         const updatedDoc = await actorRef.get();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Actor updated successfully.",
             id: updatedDoc.id,
             ...updatedDoc.data()
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("UPDATE ACTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // DELETE ACTOR AND ITS MOVIE ASSOCIATIONS
 const deleteActor = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const actorRef = db.collection("actors").doc(req.params.id);
         const actorDoc = await actorRef.get();
 
         if (!actorDoc.exists) {
-            return res.status(404).json({ message: "Actor not found." });
+            return res.status(404).json({
+                message: "Actor not found."
+            });
         }
 
         const actorId = Number(req.params.id);
@@ -175,14 +188,17 @@ const deleteActor = async (req, res) => {
 
         await actorRef.delete();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Actor and related movie associations deleted successfully."
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("DELETE ACTOR ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
+// EXPORT FUNCTIONS
 module.exports = {
     getAllActors,
     getActorById,

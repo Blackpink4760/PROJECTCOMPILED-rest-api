@@ -1,4 +1,5 @@
-const { db, verifyUser, generateNumericId } =
+
+const { db, generateNumericId, applyQueryParams } =
     require("./controllerHelpers");
 
 // GET ALL GENRES
@@ -11,9 +12,11 @@ const getAllGenres = async (req, res) => {
             id: doc.id
         }));
 
-        res.status(200).json(genres);
+        return res.status(200).json(applyQueryParams(genres, req.query, res));
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET ALL GENRES ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -23,20 +26,25 @@ const getGenreById = async (req, res) => {
         const doc = await db.collection("genres").doc(req.params.id).get();
 
         if (!doc.exists) {
-            return res.status(404).json({ message: "Genre not found." });
+            return res.status(404).json({
+                message: "Genre not found."
+            });
         }
 
-        res.status(200).json({ ...doc.data(), id: doc.id });
+        return res.status(200).json({
+            ...doc.data(),
+            id: doc.id
+        });
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error("GET GENRE BY ID ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // POST - CREATE GENRE
 const createGenre = async (req, res) => {
     try {
-        const userId = await verifyUser(req);
-
         const { genreName, description } = req.body;
 
         if (typeof genreName !== "string" || !genreName.trim()) {
@@ -51,20 +59,22 @@ const createGenre = async (req, res) => {
             genreId,
             genreName: genreName.trim(),
             description: description || "",
-            userId
+            userId: req.user.uid
         };
 
         await db.collection("genres")
             .doc(String(genreId))
             .set(genreData);
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Genre created successfully.",
             id: String(genreId),
             ...genreData
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("CREATE GENRE ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
@@ -76,13 +86,13 @@ const updateGenre = async (req, res) => {
 // PATCH - PARTIALLY UPDATE GENRE
 const patchGenre = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const genreRef = db.collection("genres").doc(req.params.id);
         const genreDoc = await genreRef.get();
 
         if (!genreDoc.exists) {
-            return res.status(404).json({ message: "Genre not found." });
+            return res.status(404).json({
+                message: "Genre not found."
+            });
         }
 
         const allowedFields = ["genreName", "description"];
@@ -118,26 +128,28 @@ const patchGenre = async (req, res) => {
 
         const updatedDoc = await genreRef.get();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Genre updated successfully.",
             id: updatedDoc.id,
             ...updatedDoc.data()
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("UPDATE GENRE ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
 // DELETE GENRE
 const deleteGenre = async (req, res) => {
     try {
-        await verifyUser(req);
-
         const genreRef = db.collection("genres").doc(req.params.id);
         const genreDoc = await genreRef.get();
 
         if (!genreDoc.exists) {
-            return res.status(404).json({ message: "Genre not found." });
+            return res.status(404).json({
+                message: "Genre not found."
+            });
         }
 
         const genreId = Number(req.params.id);
@@ -158,14 +170,17 @@ const deleteGenre = async (req, res) => {
 
         await genreRef.delete();
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Genre deleted successfully."
         });
+
     } catch (error) {
-        res.status(error.status || 500).json({ message: error.message });
+        console.error("DELETE GENRE ERROR:", error);
+        return res.status(500).json({ message: error.message });
     }
 };
 
+// EXPORT FUNCTIONS
 module.exports = {
     getAllGenres,
     getGenreById,

@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -10,11 +11,20 @@ const {
     deleteGenre
 } = require("../controllers/genreController");
 
+const { verifyUser } = require("../controllers/controllerHelpers");
+
+// CHECK IMPORTS
+console.log("verifyUser:", typeof verifyUser);
+console.log("createGenre:", typeof createGenre);
+
+// PUBLIC ROUTES
 router.get("/", getAllGenres);
 router.get("/:id", getGenreById);
-router.post("/", createGenre);
-router.put("/:id", updateGenre);
-router.patch("/:id", patchGenre);
-router.delete("/:id", deleteGenre);
+
+// PROTECTED ROUTES
+router.post("/", verifyUser, createGenre);
+router.put("/:id", verifyUser, updateGenre);
+router.patch("/:id", verifyUser, patchGenre);
+router.delete("/:id", verifyUser, deleteGenre);
 
 module.exports = router;
